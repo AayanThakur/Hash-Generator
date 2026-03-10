@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hash Generator Pro</title>
+    <!-- Importing CryptoJS for MD5 support -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            /* background-color: var(--bg-color); */
+            background-image: url("hash.jpg");
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        textarea, select, input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        textarea {
+            resize: vertical;
+            height: 100px;
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: #4338ca;
+        }
+
+        .result-area {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: #f1f5f9;
+            border-radius: 6px;
+            word-break: break-all;
+            position: relative;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        #outputHash {
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        .copy-btn {
+            background: none;
+            border: 1px solid #cbd5e1;
+            color: #64748b;
+            padding: 4px 8px;
+            font-size: 11px;
+            width: auto;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Message Hash Generator</h1>
+    
+    <div class="form-group">
+        <label for="message">Your Message:</label>
+        <textarea id="message" placeholder="Type or paste your text here..."></textarea>
+    </div>
+
+    <div class="form-group">
+        <label for="algorithm">Algorithm:</label>
+        <select id="algorithm">
+            <option value="SHA-256">SHA-256 (Secure)</option>
+            <option value="SHA-512">SHA-512 (Very Secure)</option>
+            <option value="SHA-1">SHA-1 (Legacy)</option>
+            <option value="MD5">MD5 (Checksums)</option>
+        </select>
+    </div>
+
+    <button onclick="generateHash()">Generate Hash</button>
+
+    <div class="result-area" id="resultContainer" style="display:none;">
+        <div class="result-header">
+            <span>Generated Hash:</span>
+            <span id="hashTypeDisplay"></span>
+        </div>
+        <div id="outputHash"></div>
+        <button class="copy-btn" onclick="copyHash()">Copy to Clipboard</button>
+    </div>
+</div>
+
+<script>
+    async function generateHash() {
+        const message = document.getElementById('message').value;
+        const algo = document.getElementById('algorithm').value;
+        const outputDiv = document.getElementById('outputHash');
+        const container = document.getElementById('resultContainer');
+        const typeDisplay = document.getElementById('hashTypeDisplay');
+
+        if (!message) {
+            alert("Please enter a message!");
+            return;
+        }
+
+        let hashHex = "";
+
+        if (algo === "MD5") {
+            // Using CryptoJS for MD5
+            hashHex = CryptoJS.MD5(message).toString();
+        } else {
+            // Using Native Web Crypto API for SHA variants
+            const msgUint8 = new TextEncoder().encode(message);
+            const hashBuffer = await crypto.subtle.digest(algo, msgUint8);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        outputDiv.innerText = hashHex;
+        typeDisplay.innerText = algo;
+        container.style.display = 'block';
+    }
+
+    function copyHash() {
+        const text = document.getElementById('outputHash').innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            alert("Hash copied to clipboard!");
+        });
+    }
+</script>
+
+</body>
+</html>
